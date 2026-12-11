@@ -1,0 +1,21 @@
+web/src/App.css
+  s_299167460575de::t_1e784a317d3189 98-103
+web/src/App.tsx
+  s_299167460575de::t_a77a83fa3366e2 132-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7eaa5096313f51db297bdc884e5da44128cca33a",
+  "prompts": {},
+  "sessions": {
+    "s_299167460575de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea53ae59-7c67-426e-853b-dbf4190a38a3",
+        "model": "unknown"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
