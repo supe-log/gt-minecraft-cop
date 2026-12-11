@@ -29,6 +29,15 @@ async function loadPlayers() {
   console.log(`[players] watching ${players.size} names`)
 }
 const userFilter = () => players.size ? `u:${[...players].join(',')}` : 'r:#global'
+const backfillCmd = () => `co lookup t:${env('BACKFILL', '30d')} a:block ${userFilter()} #verbose`
+let retryTimer: NodeJS.Timeout | undefined
+// CoreProtect refuses the whole lookup if one name is unknown to it. Drop the name and ask again.
+function unknownUser(name: string) {
+  if (!players.delete(name)) return
+  console.log('[players] CoreProtect has never seen', name, '- dropped')
+  clearTimeout(retryTimer)
+  retryTimer = setTimeout(() => { panel.send(backfillCmd()); setTimeout(() => panel.send('co l 1:50'), 1500) }, 800)
+}
 
 function alias(username: string) {
   const hit = aliasOf.get(username); if (hit) return hit
@@ -57,6 +66,7 @@ const panel = new PanelConsole({
   onLine: line => {
     parser.feed(line)
     const j = /\]: (\S+) joined the game/.exec(line); if (j && !players.has(j[1])) { players.add(j[1]); console.log('[players] +', j[1]) }
+    const nf = /User "([^"]+)" not found/.exec(line); if (nf) unknownUser(nf[1])
     if (process.env.ECHO_CONSOLE) console.log('  |', line)
   },
 })
@@ -166,7 +176,7 @@ async function main() {
   const { data: map } = await sb.from('player_map').select('alias, username')
   for (const m of map ?? []) { aliasOf.set(m.username, m.alias); userOf.set(m.alias, m.username) }
   // Backfill: show the last 30 days of block changes so the dashboard is not empty between sessions.
-  setTimeout(() => { panel.send(`co lookup t:${env('BACKFILL', '30d')} a:block ${userFilter()} #verbose`); [1, 2, 3, 4].forEach(p => setTimeout(() => panel.send(`co l ${p}:50`), p * 1500)) }, 3000)
+  setTimeout(() => { panel.send(backfillCmd()); [1, 2, 3, 4].forEach(p => setTimeout(() => panel.send(`co l ${p}:50`), p * 1500)) }, 3000)
   setTimeout(poll, 12000); setInterval(poll, POLL * 1000)
   process.on('SIGINT', async () => { await heartbeat(false); panel.close(); process.exit(0) })
 }
