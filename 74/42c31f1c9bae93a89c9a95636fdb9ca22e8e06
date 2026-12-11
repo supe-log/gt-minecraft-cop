@@ -1,0 +1,19 @@
+web/.gitignore
+  s_9fd1ff8d341fe2::t_bace547ee1ed6d 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7442c31f1c9bae93a89c9a95636fdb9ca22e8e06",
+  "prompts": {},
+  "sessions": {
+    "s_9fd1ff8d341fe2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e7399fc6-0990-41d5-ae6c-312e74ed74ac",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
