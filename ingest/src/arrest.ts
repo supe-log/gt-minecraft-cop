@@ -7,7 +7,7 @@ const CHASE_SECONDS = num('CHASE_SECONDS', 8)
 
 const officerNbt = `{Invulnerable:1b,PersistenceRequired:1b,CustomName:"Officer",CustomNameVisible:1b,Tags:["gtcop"],CanPickUpLoot:0b,IsBaby:0b,` +
   `attributes:[{id:"minecraft:movement_speed",base:0.42},{id:"minecraft:attack_damage",base:0},{id:"minecraft:follow_range",base:64}],` +
-  `equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:dyeable":{rgb:1655231}}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:dyeable":{rgb:1655231}}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:dyeable":{rgb:1973790}}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:dyeable":{rgb:1973790}}}}}`
+  `equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:dyed_color":1655231}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:dyed_color":1655231}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:dyed_color":1973790}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:dyed_color":1973790}}}}`
 
 export class Jail {
   private saved = new Map<string, { x: number; y: number; z: number }>()

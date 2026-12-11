@@ -94,7 +94,9 @@ async function onChat(username: string, message: string) {
 }
 
 async function onEvent(e: CPEvent) {
-  const key = `${e.player}|${e.action}|${e.block}|${e.x},${e.y},${e.z}|${Math.round(e.happenedAt.getTime() / 15000)}`
+  // CoreProtect reports relative times ("6.30/d ago"), so old events drift between polls. Key old ones without time.
+  const ageMs = Date.now() - e.happenedAt.getTime()
+  const key = `${e.player}|${e.action}|${e.block}|${e.x},${e.y},${e.z}|${ageMs > 600_000 ? 'hist' : Math.round(e.happenedAt.getTime() / 15000)}`
   const now = Date.now()
   for (const [k, t] of recent) if (now - t > 120_000) recent.delete(k)
   if (recent.has(key)) return
