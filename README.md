@@ -9,6 +9,10 @@ from the dashboard; the officer carries them out as console commands.
 
 Built solo during Supabase Builder Day Austin, 10 Dec 2026.
 
+## Snapshots
+![Live dashboard during Builder Day Austin](docs/dashboard-2026-12-10.jpg)
+Live dashboard at 19:50 CT: 198 real block events from the club server under masked names, 16 edits flagged inside a claimed build, the Officer online and enforcing, and the top-down world map with protected zones.
+
 ## Parts
 - `web/` dashboard (Vite + React + supabase-js, Realtime)
 - `ingest/` the officer: panel console websocket + CoreProtect poller + escalation ladder
