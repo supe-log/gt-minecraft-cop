@@ -92,7 +92,8 @@ async function onEvent(e: CPEvent) {
   }).select('id').single()
   if (error) { if (!error.message.includes('duplicate')) console.error('[event]', error.message); return }
   console.log(`[event] ${a} ${e.action} ${e.block} @ ${e.x},${e.y},${e.z}${z ? ` in ${z.name}` : ''}${violation ? '  VIOLATION' : ''}`)
-  if (violation && z) await escalate(a, e, z, ev!.id as number)
+  // Only live events escalate. Backfilled history is recorded and flagged, never punished.
+  if (violation && z && Date.now() - e.happenedAt.getTime() < 120_000) await escalate(a, e, z, ev!.id as number)
 }
 
 async function escalate(a: string, e: CPEvent, z: Zone, eventId: number) {
