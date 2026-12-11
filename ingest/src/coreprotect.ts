@@ -5,7 +5,7 @@
 export type CPEvent = { player: string; action: string; block: string; x: number; y: number; z: number; world: string; happenedAt: Date }
 
 // "6.30/d ago - NeonDerp broke sandstone."  /  "0.12/m ago + prinprinhanhan placed oak_planks."
-const AGO = /(\d+(?:\.\d+)?)\/(s|m|h|d) ago\s*[-+]\s*(\S+)\s+(broke|placed|removed|added|clicked|killed|picked up|dropped|deposited|withdrew|used|interacted with)\s+(?:#?)(\S+?)\.?$/i
+const AGO = /(\d+(?:\.\d+)?)\/(s|m|h|d) ago\s*[-+]\s*(\S+)\s+(broke|placed|removed|added|clicked|killed|picked up|dropped|deposited|withdrew|used|interacted with)\s+(?:#?)(.+?)\.?$/i
 // "^ (x-130/y58/z427/world)"  or older "(x,y,z/world)"
 const LOC = /\(\s*x?(-?\d+)\s*[,/]\s*y?(-?\d+)\s*[,/]\s*z?(-?\d+)\s*\/\s*([^)]+?)\s*\)/
 

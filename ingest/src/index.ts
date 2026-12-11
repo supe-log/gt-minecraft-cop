@@ -3,12 +3,16 @@ import { createClient } from '@supabase/supabase-js'
 import { createHash } from 'node:crypto'
 import { PanelConsole } from './panel.js'
 import { CPParser, type CPEvent } from './coreprotect.js'
+import { Jail, PRISON } from './arrest.js'
 
 const env = (k: string, d?: string) => { const v = process.env[k] ?? d; if (v === undefined) throw new Error(`missing env ${k}`); return v }
 const SUPABASE_URL = env('SUPABASE_URL'); const SUPABASE_KEY = env('SUPABASE_SERVICE_KEY')
 const PANEL_URL = env('PANEL_URL', 'https://panel.pebblehost.com'); const PANEL_KEY = env('PANEL_API_KEY'); const SERVER_ID = env('PANEL_SERVER_ID')
 const POLL = Number(env('POLL_SECONDS', '10')); const ENFORCE = env('ENFORCE', 'false') === 'true'
 const MASK_SALT = env('MASK_SALT', 'builder-day-austin')
+const DEMO = env('DEMO', 'false') === 'true'          // GTA mode: every violation = chase + lockup, no guide needed
+const JAIL_SECONDS = Number(env('JAIL_SECONDS', '60'))
+const BAD_WORDS = env('BAD_WORDS', 'damn,hell,crap,stupid,idiot,dumb,shut up,hate you,kill you,noob,sucks,wtf,stfu,omg,fuck,shit,bitch,ass,dick').split(',').map(w => w.trim().toLowerCase()).filter(Boolean)
 const WINDOW_MS = 10 * 60 * 1000
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } })
@@ -68,11 +72,26 @@ const panel = new PanelConsole({
     parser.feed(line)
     const j = /\]: (\S+) joined the game/.exec(line); if (j && !players.has(j[1])) { players.add(j[1]); console.log('[players] +', j[1]) }
     const nf = /User "([^"]+)" not found/.exec(line); if (nf) unknownUser(nf[1])
+    jail.hear(line)
+    const c = /\]: (?:\[Not Secure\] )?<([^>]+)> (.*)$/.exec(line); if (c) void onChat(c[1], c[2])
+    if (process.env.ECHO_CONSOLE !== '1' && /Unknown or incomplete command|Expected|Incorrect argument|not loaded|No entity was found|Cannot invoke/.test(line)) console.log('  !', line)
     if (process.env.ECHO_CONSOLE) console.log('  |', line)
   },
 })
 
 const tell = (username: string, text: string) => panel.send(`tellraw ${username} {"text":"[Officer] ${text.replace(/"/g, '\\"')}","color":"gold"}`)
+const jail = new Jail(panel, tell)
+
+// Chat: profanity is a violation too. Console shows `<Name> message` (sometimes prefixed with [Not Secure]).
+async function onChat(username: string, message: string) {
+  const lower = ` ${message.toLowerCase()} `
+  const hit = BAD_WORDS.find(w => lower.includes(` ${w} `) || lower.includes(` ${w},`) || lower.includes(` ${w}.`) || lower.includes(` ${w}!`))
+  if (!hit) return
+  const a = alias(username)
+  const { data: inc } = await sb.from('incidents').insert({ alias: a, zone_name: 'chat', level: DEMO ? 2 : 1, summary: `language in chat ("${hit}")` }).select('id').single()
+  if (DEMO) await propose(inc?.id as string, a, 'arrest', JAIL_SECONDS, `Watch your language in the GT town.`, true)
+  else await propose(inc?.id as string, a, 'warn', null, `Please keep chat kind.`, ENFORCE)
+}
 
 async function onEvent(e: CPEvent) {
   const key = `${e.player}|${e.action}|${e.block}|${e.x},${e.y},${e.z}|${Math.round(e.happenedAt.getTime() / 15000)}`
@@ -83,7 +102,7 @@ async function onEvent(e: CPEvent) {
 
   const a = alias(e.player)
   const z = zoneFor(e)
-  const editing = e.action === 'broke' || e.action === 'placed' || e.action === 'removed' || e.action === 'added'
+  const editing = ['broke', 'placed', 'removed', 'added'].includes(e.action)   // removed/added = took from / put in a chest
   const violation = Boolean(z && editing && z.owner_alias !== a && !z.trusted_aliases.includes(a))
 
   const { data: ev, error } = await sb.from('block_events').insert({
@@ -105,7 +124,9 @@ async function escalate(a: string, e: CPEvent, z: Zone, eventId: number) {
   const { data: inc } = await sb.from('incidents').insert({ alias: a, zone_id: z.id, zone_name: z.name, level, summary, event_ids: [eventId] }).select('id').single()
   const incidentId = inc?.id as string | undefined
 
-  if (level === 1) {
+  if (DEMO) {
+    await propose(incidentId, a, 'arrest', JAIL_SECONDS, `${e.action === 'removed' ? 'Stealing from' : 'Wrecking'} ${z.name} is a crime in the GT town.`, true)
+  } else if (level === 1) {
     await propose(incidentId, a, 'warn', null, `Please leave ${z.name} alone. It belongs to ${z.owner_alias ?? 'the guides'}.`, ENFORCE)
   } else if (level === 2) {
     await propose(incidentId, a, 'timeout', 60, `Second time in ${z.name}. 60 second timeout.`, ENFORCE)
@@ -135,8 +156,12 @@ async function execute(action: { id: string; alias: string; kind: string; durati
     clearTimeout(timeouts.get(action.alias))
     timeouts.set(action.alias, setTimeout(() => release(action.alias, 'timeout ended'), secs * 1000))
     result = `spectator for ${secs}s`
+  } else if (action.kind === 'arrest') {
+    const secs = action.duration_s ?? JAIL_SECONDS
+    jail.arrest(username, secs, action.note ?? 'You broke the law.')
+    result = `officer dispatched, ${secs}s in the lockup`
   } else if (action.kind === 'release') {
-    await release(action.alias, action.note ?? 'released by guide'); result = 'released'
+    jail.release(username, action.note ?? 'released by guide'); await release(action.alias, action.note ?? 'released by guide'); result = 'released'
   } else { result = `unknown kind ${action.kind}` }
   await sb.from('actions').update({ status: 'executed', executed_at: new Date().toISOString(), result }).eq('id', action.id)
   console.log(`[action] ${action.kind} ${action.alias}: ${result}`)
@@ -153,15 +178,18 @@ const parser = new CPParser(onEvent)
 async function poll() {
   if (serverState && serverState !== 'running' && serverState !== 'unknown') { await heartbeat(true); return }
   panel.send(`co lookup t:${POLL + 5}s a:block ${userFilter()} #verbose`)
-  setTimeout(() => panel.send('co l 1:50'), 1200)
+  setTimeout(() => panel.send('co l 1:50'), 1000)
+  setTimeout(() => panel.send(`co lookup t:${POLL + 5}s a:-container ${userFilter()} #verbose`), 2000)
+  setTimeout(() => panel.send('co l 1:50'), 3000)
   await heartbeat(true)
 }
 
 async function main() {
-  console.log(`[officer] starting. enforce=${ENFORCE} poll=${POLL}s server=${SERVER_ID}`)
+  console.log(`[officer] starting. enforce=${ENFORCE} demo=${DEMO} poll=${POLL}s server=${SERVER_ID}`)
   await loadZones(); setInterval(loadZones, 60_000)
   await panel.connect()
   await loadPlayers(); setInterval(loadPlayers, 300_000)
+  if (DEMO) setTimeout(() => { jail.build(); console.log('[jail] built at', PRISON) }, 2500)
   // Guide-approved actions arrive over Realtime.
   sb.channel('officer-actions')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'actions' }, async p => {
