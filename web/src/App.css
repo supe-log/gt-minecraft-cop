@@ -67,3 +67,31 @@ button.mini { font-family: inherit; box-shadow: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 6px; }
 .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
 .legend i.dash { border: 1.5px dashed #ffb347; width: 12px; height: 8px; }
+
+/* Chase strip */
+.chase { position: relative; height: 110px; overflow: hidden; border: 3px solid #2d5a1b; box-shadow: inset 0 0 0 2px #0b0f0c, 4px 4px 0 #0b0f0c; margin-bottom: 12px;
+  background: linear-gradient(#1b2a44 0 55%, #233a5c 55% 100%); }
+.chase .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+  background: repeating-linear-gradient(90deg, #5fb543 0 16px, #4f9a37 16px 32px); border-top: 4px solid #8bd450; box-shadow: 0 -8px 0 #6b4a2a inset; }
+.runner { position: absolute; bottom: 22px; left: -80px; width: 64px; height: 64px; animation: run 7s linear infinite; }
+.runner .sprite { margin: 0; animation: bob .35s steps(2) infinite; }
+.runner.griefer { animation-delay: 0s; }
+.runner.cop { animation-delay: -.9s; }
+@keyframes run { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 160px)); } }
+@media (min-width: 1280px) { @keyframes run { from { transform: translateX(0); } to { transform: translateX(1400px); } } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.cell { position: absolute; right: 24px; bottom: 22px; width: 72px; height: 64px; background: repeating-linear-gradient(45deg, #3a3a3a 0 6px, #2a2a2a 6px 12px); border: 4px solid #1a1a1a; }
+.cell .bars { position: absolute; inset: 8px 10px 0 10px; background: repeating-linear-gradient(90deg, #b9c2cc 0 4px, transparent 4px 14px); border-top: 4px solid #b9c2cc; }
+.wanted { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-family: 'Press Start 2P', monospace; font-size: 18px; color: #ff5c5c; text-shadow: 2px 2px 0 #4a0000; animation: flash .8s steps(1) infinite; letter-spacing: 2px; }
+@keyframes flash { 50% { opacity: .15; } }
+/* red-shirt griefer: same face, red torso, brown hair */
+.sprite.red { box-shadow:
+    8px 0 #5a3a1a, 16px 0 #5a3a1a, 24px 0 #5a3a1a, 32px 0 #5a3a1a, 40px 0 #5a3a1a, 48px 0 #5a3a1a,
+    8px 8px #5a3a1a, 16px 8px #e0ac69, 24px 8px #e0ac69, 32px 8px #e0ac69, 40px 8px #e0ac69, 48px 8px #5a3a1a,
+    8px 16px #e0ac69, 16px 16px #e0ac69, 24px 16px #fff, 32px 16px #e0ac69, 40px 16px #fff, 48px 16px #e0ac69,
+    8px 24px #e0ac69, 16px 24px #e0ac69, 24px 24px #e0ac69, 32px 24px #e0ac69, 40px 24px #e0ac69, 48px 24px #e0ac69,
+    8px 32px #e0ac69, 16px 32px #c48a50, 24px 32px #c48a50, 32px 32px #c48a50, 40px 32px #c48a50, 48px 32px #e0ac69,
+    8px 40px #c62828, 16px 40px #c62828, 24px 40px #c62828, 32px 40px #c62828, 40px 40px #c62828, 48px 40px #c62828,
+    0 48px #e0ac69, 8px 48px #c62828, 16px 48px #c62828, 24px 48px #c62828, 32px 48px #c62828, 40px 48px #c62828, 48px 48px #c62828, 56px 48px #e0ac69,
+    8px 56px #2f4f8f, 16px 56px #2f4f8f, 24px 56px #2f4f8f, 32px 56px #2f4f8f, 40px 56px #2f4f8f, 48px 56px #2f4f8f; }
+@media (prefers-reduced-motion: reduce) { .runner, .runner .sprite, .wanted { animation: none; } .runner.griefer { left: 40%; } .runner.cop { left: 25%; } }

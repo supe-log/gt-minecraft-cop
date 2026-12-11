@@ -121,6 +121,14 @@ export default function App() {
         </div>
       </header>
 
+      <div className="chase" aria-label="Animated: the Officer chases a griefer into the lockup">
+        <div className="wanted">WANTED</div>
+        <div className="runner griefer"><div className="sprite red" /></div>
+        <div className="runner cop"><div className="sprite" /></div>
+        <div className="cell"><div className="bars" /></div>
+        <div className="ground" />
+      </div>
+
       {!configured && <div className="banner">Dashboard is not connected to Supabase yet. Set VITE_SUPABASE_URL and VITE_SUPABASE_KEY.</div>}
 
       <section className="stats">
