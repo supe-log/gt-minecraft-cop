@@ -1,0 +1,50 @@
+ingest/.env.example
+  h_0a12af75609009 1-7
+ingest/package.json
+  h_0a12af75609009 1-20
+web/.gitignore
+  h_0a12af75609009 1-24
+web/.oxlintrc.json
+  h_0a12af75609009 1-8
+web/README.md
+  h_0a12af75609009 1-32
+web/index.html
+  h_0a12af75609009 1-13
+web/package.json
+  h_0a12af75609009 1-25
+web/public/favicon.svg
+  h_0a12af75609009 1
+web/public/icons.svg
+  h_0a12af75609009 1-24
+web/src/App.css
+  h_0a12af75609009 1-184
+web/src/App.tsx
+  h_0a12af75609009 1-122
+web/src/assets/react.svg
+  h_0a12af75609009 1
+web/src/assets/vite.svg
+  h_0a12af75609009 1
+web/src/index.css
+  h_0a12af75609009 1-111
+web/src/main.tsx
+  h_0a12af75609009 1-10
+web/tsconfig.app.json
+  h_0a12af75609009 1-26
+web/tsconfig.json
+  h_0a12af75609009 1-7
+web/tsconfig.node.json
+  h_0a12af75609009 1-23
+web/vite.config.ts
+  h_0a12af75609009 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1e28d34cb85f0bab99601bd1b5771f61f9d46342",
+  "prompts": {},
+  "humans": {
+    "h_0a12af75609009": {
+      "author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
