@@ -12,6 +12,37 @@ function ago(iso: string | null) {
   return `${Math.round(s / 86400)}d ago`
 }
 
+function Officer() {
+  // 8x8 pixel-art officer drawn with CSS box-shadow (see .sprite)
+  return <div className="sprite" aria-hidden="true" />
+}
+
+function MiniMap({ events, zones }: { events: BlockEvent[]; zones: Zone[] }) {
+  const pts = events.map(e => ({ x: e.x, z: e.z, v: e.violation, a: e.action }))
+  const xs = [...pts.map(p => p.x), ...zones.flatMap(z => [z.x1, z.x2])]
+  const zs = [...pts.map(p => p.z), ...zones.flatMap(z => [z.z1, z.z2])]
+  if (xs.length === 0) return <div className="map empty">No chunks loaded yet</div>
+  const pad = 20
+  const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad, minZ = Math.min(...zs) - pad, maxZ = Math.max(...zs) + pad
+  const W = 320, H = 220
+  const sx = (x: number) => ((x - minX) / (maxX - minX || 1)) * W
+  const sz = (z: number) => ((z - minZ) / (maxZ - minZ || 1)) * H
+  return (
+    <svg className="map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Top-down map of recent block changes">
+      <defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1f3a24" strokeWidth="1" /></pattern></defs>
+      <rect width={W} height={H} fill="#13241a" />
+      <rect width={W} height={H} fill="url(#grid)" />
+      {zones.map(z => {
+        const x = sx(Math.min(z.x1, z.x2)), y = sz(Math.min(z.z1, z.z2))
+        const w = sx(Math.max(z.x1, z.x2)) - x, h = sz(Math.max(z.z1, z.z2)) - y
+        return <g key={z.id}><rect x={x} y={y} width={Math.max(w, 2)} height={Math.max(h, 2)} fill="rgba(255,179,71,.08)" stroke="#ffb347" strokeWidth="1.5" strokeDasharray="4 3" />
+          <text x={x + 3} y={y + 10} fill="#ffb347" fontSize="7" fontFamily="'Press Start 2P', monospace">{z.name.slice(0, 22)}</text></g>
+      })}
+      {pts.map((p, i) => <rect key={i} x={sx(p.x) - 2} y={sz(p.z) - 2} width="4" height="4" fill={p.v ? '#ff5c5c' : p.a === 'placed' ? '#8bd450' : '#9fb3c8'} opacity={p.v ? 1 : 0.85} />)}
+    </svg>
+  )
+}
+
 export default function App() {
   const [status, setStatus] = useState<OfficerStatus | null>(null)
   const [zones, setZones] = useState<Zone[]>([])
@@ -75,9 +106,12 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <div>
+        <div className="brand">
+          <Officer />
+          <div>
           <h1>GT Minecraft Cop</h1>
           <p className="sub">Officer on duty for the GT Anywhere Friday club server. Block events, protected zones, timeouts, all live from Supabase.</p>
+          </div>
         </div>
         <div className="pills">
           <span className={`pill ${officerOnline ? 'ok' : 'bad'}`}>Officer {officerOnline ? 'online' : 'offline'}</span>
@@ -160,6 +194,9 @@ export default function App() {
         </section>
 
         <section className="card">
+          <h2>World map</h2>
+          <MiniMap events={events} zones={zones} />
+          <div className="legend"><span><i style={{ background: '#9fb3c8' }} /> broke</span><span><i style={{ background: '#8bd450' }} /> placed</span><span><i style={{ background: '#ff5c5c' }} /> in someone else's zone</span><span><i className="dash" /> protected zone</span></div>
           <h2>Protected zones</h2>
           <ul className="list">
             {zones.map(z => (
