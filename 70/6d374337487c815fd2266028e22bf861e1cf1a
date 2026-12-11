@@ -1,0 +1,16 @@
+ingest/src/coreprotect.ts
+  h_0a12af75609009 7-10
+ingest/src/index.ts
+  h_0a12af75609009 95-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "706d374337487c815fd2266028e22bf861e1cf1a",
+  "prompts": {},
+  "humans": {
+    "h_0a12af75609009": {
+      "author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
