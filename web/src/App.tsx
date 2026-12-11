@@ -107,6 +107,7 @@ export default function App() {
                 <b>{e.alias}</b> {e.action} <code>{e.block}</code>
                 <span className="loc">{e.x},{e.y},{e.z}</span>
                 {e.zone_id && <span className="zone">{zoneName[e.zone_id] ?? 'zone'}</span>}
+                {e.violation && <button className="mini" onClick={() => act({ p_alias: e.alias, p_kind: 'warn', p_note: `Guide warning: ${zoneName[e.zone_id ?? ''] ?? 'protected zone'}` })}>Warn</button>}
               </li>
             ))}
           </ul>
@@ -119,7 +120,12 @@ export default function App() {
             {incidents.map(i => (
               <li key={i.id}>
                 <span className={`lvl l${i.level}`}>L{i.level}</span>
-                <div><b>{i.alias}</b> in {i.zone_name ?? 'a zone'}: {i.summary}<div className="t">{ago(i.created_at)} · {i.status}</div></div>
+                <div><b>{i.alias}</b> in {i.zone_name ?? 'a zone'}: {i.summary}<div className="t">{ago(i.created_at)} · {i.status}</div>
+                  <div className="btns">
+                    <button className="ghost" onClick={() => act({ p_alias: i.alias, p_kind: 'warn', p_note: `Guide warning about ${i.zone_name ?? 'a protected zone'}` })}>Warn</button>
+                    <button className="ghost" onClick={() => act({ p_alias: i.alias, p_kind: 'timeout', p_duration_s: 60, p_note: 'Guide timeout' })}>Timeout 60s</button>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
