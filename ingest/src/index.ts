@@ -33,7 +33,8 @@ const backfillCmd = () => `co lookup t:${env('BACKFILL', '30d')} a:block ${userF
 let retryTimer: NodeJS.Timeout | undefined
 // CoreProtect refuses the whole lookup if one name is unknown to it. Drop the name and ask again.
 function unknownUser(name: string) {
-  if (!players.delete(name)) return
+  const real = [...players].find(p => p.toLowerCase() === name.toLowerCase())
+  if (!real || !players.delete(real)) return
   console.log('[players] CoreProtect has never seen', name, '- dropped')
   clearTimeout(retryTimer)
   retryTimer = setTimeout(() => { panel.send(backfillCmd()); setTimeout(() => panel.send('co l 1:50'), 1500) }, 800)
