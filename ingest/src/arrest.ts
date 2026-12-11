@@ -14,18 +14,21 @@ export class Jail {
   private timers = new Map<string, NodeJS.Timeout>()
   constructor(private panel: PanelConsole, private tell: (u: string, t: string) => void) {}
 
-  /** Idempotent: a floating bedrock cell with iron-bar windows, kept loaded. */
+  /** Idempotent: a see-through cell. Bedrock floor and roof, iron bars on all four sides, a lit yard, kept loaded. */
   build() {
     const { x, y, z } = PRISON; const p = this.panel
-    p.send(`forceload add ${x - 8} ${z - 8} ${x + 8} ${z + 8}`)
-    p.send(`fill ${x - 5} ${y - 1} ${z - 5} ${x + 5} ${y - 1} ${z + 5} minecraft:bedrock`)                 // yard floor
-    p.send(`fill ${x - 3} ${y} ${z - 3} ${x + 3} ${y + 4} ${z + 3} minecraft:bedrock hollow`)            // cell
-    p.send(`fill ${x - 2} ${y + 2} ${z + 3} ${x + 2} ${y + 3} ${z + 3} minecraft:iron_bars`)             // window wall
-    p.send(`fill ${x - 2} ${y + 1} ${z - 2} ${x + 2} ${y + 3} ${z + 2} minecraft:air`)                   // clear inside
+    p.send(`forceload add ${x - 10} ${z - 10} ${x + 10} ${z + 10}`)
+    p.send(`fill ${x - 7} ${y - 1} ${z - 7} ${x + 7} ${y - 1} ${z + 7} minecraft:bedrock`)                  // yard floor
+    p.send(`fill ${x - 7} ${y} ${z - 7} ${x + 7} ${y + 1} ${z + 7} minecraft:iron_bars hollow`)           // yard fence
+    p.send(`fill ${x - 7} ${y} ${z - 7} ${x + 7} ${y} ${z + 7} minecraft:air replace minecraft:iron_bars`) // keep yard walkable inside the fence line
+    p.send(`fill ${x - 7} ${y} ${z - 7} ${x + 7} ${y + 1} ${z + 7} minecraft:iron_bars hollow`)
+    p.send(`fill ${x - 3} ${y} ${z - 3} ${x + 3} ${y + 4} ${z + 3} minecraft:bedrock hollow`)             // cell shell
+    p.send(`fill ${x - 3} ${y + 1} ${z - 3} ${x + 3} ${y + 3} ${z + 3} minecraft:iron_bars replace minecraft:bedrock`) // walls become bars
+    p.send(`fill ${x - 2} ${y + 1} ${z - 2} ${x + 2} ${y + 3} ${z + 2} minecraft:air`)                    // clear inside
     p.send(`setblock ${x} ${y + 4} ${z} minecraft:glowstone`)
     p.send(`setblock ${x} ${y} ${z} minecraft:sea_lantern`)
-    p.send(`fill ${x - 5} ${y} ${z + 4} ${x + 5} ${y + 2} ${z + 5} minecraft:iron_bars`)                 // yard fence
-    p.send(`setblock ${x - 1} ${y + 1} ${z - 2} minecraft:red_bed[facing=east]`)
+    p.send(`setblock ${x - 2} ${y + 1} ${z - 2} minecraft:red_bed[facing=east]`)
+    for (const [dx, dz] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) p.send(`setblock ${x + dx} ${y + 2} ${z + dz} minecraft:lantern`)
   }
 
   /** Hear a console line; used to capture the lawbreaker's position before the arrest. */
