@@ -61,7 +61,7 @@ export default function App() {
   const zoneName = useMemo(() => Object.fromEntries(zones.map(z => [z.id, z.name])), [zones])
   const violationsToday = events.filter(e => e.violation).length
   const pending = actions.filter(a => a.status === 'proposed')
-  const active = actions.filter(a => a.kind === 'timeout' && a.status === 'executed' && a.duration_s && Date.now() - new Date(a.executed_at ?? a.created_at).getTime() < a.duration_s * 1000)
+  const active = actions.filter(a => (a.kind === 'timeout' || a.kind === 'arrest') && a.status === 'executed' && a.duration_s && Date.now() - new Date(a.executed_at ?? a.created_at).getTime() < a.duration_s * 1000)
 
   const act = async (args: Record<string, unknown>) => {
     if (!guideKey) { setToast('Enter the guide key first'); return }
@@ -93,7 +93,7 @@ export default function App() {
         <div className="stat"><b>{events.length}</b><span>recent block events</span></div>
         <div className="stat"><b>{violationsToday}</b><span>in protected zones</span></div>
         <div className="stat"><b>{incidents.filter(i => i.status === 'open').length}</b><span>open incidents</span></div>
-        <div className="stat"><b>{active.length}</b><span>active timeouts</span></div>
+        <div className="stat"><b>{active.length}</b><span>in the lockup right now</span></div>
       </section>
 
       <main className="grid">
@@ -149,7 +149,7 @@ export default function App() {
                       <button className="ghost" onClick={() => act({ p_action_id: a.id, p_decision: 'rejected' })}>Reject</button>
                     </div>
                   )}
-                  {a.kind === 'timeout' && a.status === 'executed' && active.some(x => x.id === a.id) && (
+                  {(a.kind === 'timeout' || a.kind === 'arrest') && a.status === 'executed' && active.some(x => x.id === a.id) && (
                     <div className="btns"><button className="ghost" onClick={() => act({ p_alias: a.alias, p_kind: 'release', p_note: 'lifted by guide' })}>Lift now</button></div>
                   )}
                 </div>
@@ -174,7 +174,9 @@ export default function App() {
           <ol className="rules">
             <li>Polls CoreProtect through the host panel console every few seconds.</li>
             <li>A block broken or placed inside a zone by someone who is not the owner or trusted is a violation.</li>
-            <li>First violation in 10 minutes: a warning in chat. Second: a 60 second spectator timeout. Third: proposed for a guide.</li>
+            <li>Normal mode: first violation in 10 minutes is a warning, second a 60 second timeout, third goes to a guide.</li>
+            <li>GTA mode (tonight's demo): an invulnerable Officer spawns beside the lawbreaker and gives chase. Eight seconds later they are booked into a bedrock lockup in adventure mode, so nothing can be broken or placed, tools or not. Released automatically.</li>
+            <li>Chat counts too: profanity gets the same Officer.</li>
             <li>Names are masked before they reach this page. Only the officer knows who is who.</li>
           </ol>
         </section>
