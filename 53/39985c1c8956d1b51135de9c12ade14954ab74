@@ -1,0 +1,19 @@
+web/src/App.tsx
+  s_299167460575de::t_6a2553338fc5f3 64,96,152,177-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5339985c1c8956d1b51135de9c12ade14954ab74",
+  "prompts": {},
+  "sessions": {
+    "s_299167460575de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea53ae59-7c67-426e-853b-dbf4190a38a3",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
