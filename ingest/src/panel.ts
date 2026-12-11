@@ -40,6 +40,14 @@ export class PanelConsole {
     ws.on('error', (e) => console.error('[panel] ws error', e.message))
   }
 
+  async fileContents(path: string): Promise<string> {
+    const r = await fetch(`${this.o.url}/api/client/servers/${this.o.serverId}/files/contents?file=${encodeURIComponent(path)}`, {
+      headers: { Authorization: `Bearer ${this.o.apiKey}`, Accept: 'application/json' },
+    })
+    if (!r.ok) throw new Error(`file ${path}: ${r.status}`)
+    return r.text()
+  }
+
   send(command: string) {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ event: 'send command', args: [command] }))
     else console.warn('[panel] not connected, dropped:', command)

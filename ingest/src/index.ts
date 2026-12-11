@@ -20,6 +20,15 @@ const userOf = new Map<string, string>()    // alias -> username
 const recent = new Map<string, number>()    // dedupe key -> ts
 const strikes = new Map<string, number[]>() // alias -> violation timestamps
 let serverState = 'unknown'
+const players = new Set<string>()           // usernames CoreProtect is asked about (whitelist + ops + anyone seen joining)
+
+async function loadPlayers() {
+  for (const f of ['/whitelist.json', '/ops.json']) {
+    try { for (const e of JSON.parse(await panel.fileContents(f)) as { name: string }[]) if (e.name) players.add(e.name) } catch (e) { console.error('[players]', f, (e as Error).message) }
+  }
+  console.log(`[players] watching ${players.size} names`)
+}
+const userFilter = () => players.size ? `u:${[...players].join(',')}` : 'r:#global'
 
 function alias(username: string) {
   const hit = aliasOf.get(username); if (hit) return hit
@@ -45,7 +54,11 @@ async function heartbeat(online: boolean) {
 const panel = new PanelConsole({
   url: PANEL_URL, apiKey: PANEL_KEY, serverId: SERVER_ID,
   onState: s => { if (s !== serverState) { serverState = s; console.log('[server]', s); heartbeat(true) } },
-  onLine: line => { parser.feed(line); if (process.env.ECHO_CONSOLE) console.log('  |', line) },
+  onLine: line => {
+    parser.feed(line)
+    const j = /\]: (\S+) joined the game/.exec(line); if (j && !players.has(j[1])) { players.add(j[1]); console.log('[players] +', j[1]) }
+    if (process.env.ECHO_CONSOLE) console.log('  |', line)
+  },
 })
 
 const tell = (username: string, text: string) => panel.send(`tellraw ${username} {"text":"[Officer] ${text.replace(/"/g, '\\"')}","color":"gold"}`)
@@ -127,7 +140,7 @@ const parser = new CPParser(onEvent)
 
 async function poll() {
   if (serverState && serverState !== 'running' && serverState !== 'unknown') { await heartbeat(true); return }
-  panel.send(`co lookup t:${POLL + 5}s a:block #verbose`)
+  panel.send(`co lookup t:${POLL + 5}s a:block ${userFilter()} #verbose`)
   setTimeout(() => panel.send('co l 1:50'), 1200)
   await heartbeat(true)
 }
@@ -136,6 +149,7 @@ async function main() {
   console.log(`[officer] starting. enforce=${ENFORCE} poll=${POLL}s server=${SERVER_ID}`)
   await loadZones(); setInterval(loadZones, 60_000)
   await panel.connect()
+  await loadPlayers(); setInterval(loadPlayers, 300_000)
   // Guide-approved actions arrive over Realtime.
   sb.channel('officer-actions')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'actions' }, async p => {
@@ -152,7 +166,7 @@ async function main() {
   const { data: map } = await sb.from('player_map').select('alias, username')
   for (const m of map ?? []) { aliasOf.set(m.username, m.alias); userOf.set(m.alias, m.username) }
   // Backfill: show the last 30 days of block changes so the dashboard is not empty between sessions.
-  setTimeout(() => { panel.send(`co lookup t:${env('BACKFILL', '30d')} a:block #verbose`); [1, 2, 3, 4].forEach(p => setTimeout(() => panel.send(`co l ${p}:50`), p * 1500)) }, 3000)
+  setTimeout(() => { panel.send(`co lookup t:${env('BACKFILL', '30d')} a:block ${userFilter()} #verbose`); [1, 2, 3, 4].forEach(p => setTimeout(() => panel.send(`co l ${p}:50`), p * 1500)) }, 3000)
   setTimeout(poll, 12000); setInterval(poll, POLL * 1000)
   process.on('SIGINT', async () => { await heartbeat(false); panel.close(); process.exit(0) })
 }
