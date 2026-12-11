@@ -129,6 +129,17 @@ export default function App() {
         <div className="ground" />
       </div>
 
+      <section className="gifs" aria-label="Minecraft police clips">
+        <figure>
+          <video autoPlay loop muted playsInline poster="https://media.tenor.com/DHJHHL9OHiMAAAAC/looking-around-inspecting.gif" src="https://media.tenor.com/DHJHHL9OHiMAAAPo/looking-around-inspecting.mp4" />
+          <figcaption>The Officer on patrol. <a href="https://tenor.com/view/looking-around-inspecting-police-where-are-you-minecraft-gif-14336059" target="_blank" rel="noreferrer">via Tenor</a></figcaption>
+        </figure>
+        <figure>
+          <video autoPlay loop muted playsInline poster="https://media.tenor.com/53wqErXgB9YAAAAC/on-our-way-siren.gif" src="https://media.tenor.com/53wqErXgB9YAAAPo/on-our-way-siren.mp4" />
+          <figcaption>Every griefer after the chase. <a href="https://tenor.com/view/on-our-way-siren-minecraft-police-gif-17059112" target="_blank" rel="noreferrer">via Tenor</a></figcaption>
+        </figure>
+      </section>
+
       {!configured && <div className="banner">Dashboard is not connected to Supabase yet. Set VITE_SUPABASE_URL and VITE_SUPABASE_KEY.</div>}
 
       <section className="stats">

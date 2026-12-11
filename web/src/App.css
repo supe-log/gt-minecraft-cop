@@ -95,3 +95,9 @@ button.mini { font-family: inherit; box-shadow: none; }
     0 48px #e0ac69, 8px 48px #c62828, 16px 48px #c62828, 24px 48px #c62828, 32px 48px #c62828, 40px 48px #c62828, 48px 48px #c62828, 56px 48px #e0ac69,
     8px 56px #2f4f8f, 16px 56px #2f4f8f, 24px 56px #2f4f8f, 32px 56px #2f4f8f, 40px 56px #2f4f8f, 48px 56px #2f4f8f; }
 @media (prefers-reduced-motion: reduce) { .runner, .runner .sprite, .wanted { animation: none; } .runner.griefer { left: 40%; } .runner.cop { left: 25%; } }
+
+.gifs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 700px) { .gifs { grid-template-columns: 1fr; } }
+.gifs figure { margin: 0; background: var(--card); border: 3px solid #2d5a1b; box-shadow: inset 0 0 0 2px #0b0f0c, 4px 4px 0 #0b0f0c; padding: 6px; }
+.gifs video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; image-rendering: pixelated; }
+.gifs figcaption { font-size: 12px; color: var(--muted); padding: 6px 4px 2px; } .gifs figcaption a { color: var(--accent); }
