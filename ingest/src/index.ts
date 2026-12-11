@@ -94,15 +94,16 @@ async function onChat(username: string, message: string) {
 }
 
 async function onEvent(e: CPEvent) {
+  const a = alias(e.player)
   // CoreProtect reports relative times ("6.30/d ago"), so old events drift between polls. Key old ones without time.
+  // The key is public (dashboard reads it), so it carries the alias, never the username.
   const ageMs = Date.now() - e.happenedAt.getTime()
-  const key = `${e.player}|${e.action}|${e.block}|${e.x},${e.y},${e.z}|${ageMs > 600_000 ? 'hist' : Math.round(e.happenedAt.getTime() / 15000)}`
+  const key = `${a}|${e.action}|${e.block}|${e.x},${e.y},${e.z}|${ageMs > 600_000 ? 'hist' : Math.round(e.happenedAt.getTime() / 15000)}`
   const now = Date.now()
   for (const [k, t] of recent) if (now - t > 120_000) recent.delete(k)
   if (recent.has(key)) return
   recent.set(key, now)
 
-  const a = alias(e.player)
   const z = zoneFor(e)
   const editing = ['broke', 'placed', 'removed', 'added'].includes(e.action)   // removed/added = took from / put in a chest
   const violation = Boolean(z && editing && z.owner_alias !== a && !z.trusted_aliases.includes(a))
