@@ -1,0 +1,23 @@
+ingest/src/arrest.ts
+  s_299167460575de::t_fcfc3c528afcd4 1-79
+ingest/src/coreprotect.ts
+  s_299167460575de::t_2f7d153a29cc85 8
+ingest/src/index.ts
+  s_299167460575de::t_db8f81bee8b720 6,13-15,75-77,83-94,105,127-129,159-162,164,181-183,188,192
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "271f90562857ca15b4858d5751ad4acd0db24422",
+  "prompts": {},
+  "sessions": {
+    "s_299167460575de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea53ae59-7c67-426e-853b-dbf4190a38a3",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
