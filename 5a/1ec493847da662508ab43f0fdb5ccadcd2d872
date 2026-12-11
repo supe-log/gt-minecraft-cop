@@ -1,0 +1,19 @@
+README.md
+  s_299167460575de::t_3324a9e039bc78 21-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5a1ec493847da662508ab43f0fdb5ccadcd2d872",
+  "prompts": {},
+  "sessions": {
+    "s_299167460575de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea53ae59-7c67-426e-853b-dbf4190a38a3",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
