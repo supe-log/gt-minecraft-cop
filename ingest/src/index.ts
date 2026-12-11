@@ -127,8 +127,8 @@ const parser = new CPParser(onEvent)
 
 async function poll() {
   if (serverState && serverState !== 'running' && serverState !== 'unknown') { await heartbeat(true); return }
-  panel.send(`co lookup t:${POLL + 5}s a:-block #verbose`)
-  setTimeout(() => panel.send(`co lookup t:${POLL + 5}s a:+block #verbose`), 1500)
+  panel.send(`co lookup t:${POLL + 5}s a:block #verbose`)
+  setTimeout(() => panel.send('co l 1:50'), 1200)
   await heartbeat(true)
 }
 
@@ -151,7 +151,9 @@ async function main() {
   // Warm the alias map so guide actions work for players seen before a restart.
   const { data: map } = await sb.from('player_map').select('alias, username')
   for (const m of map ?? []) { aliasOf.set(m.username, m.alias); userOf.set(m.alias, m.username) }
-  setTimeout(poll, 4000); setInterval(poll, POLL * 1000)
+  // Backfill: show the last 30 days of block changes so the dashboard is not empty between sessions.
+  setTimeout(() => { panel.send(`co lookup t:${env('BACKFILL', '30d')} a:block #verbose`); [1, 2, 3, 4].forEach(p => setTimeout(() => panel.send(`co l ${p}:50`), p * 1500)) }, 3000)
+  setTimeout(poll, 12000); setInterval(poll, POLL * 1000)
   process.on('SIGINT', async () => { await heartbeat(false); panel.close(); process.exit(0) })
 }
 main().catch(e => { console.error(e); process.exit(1) })
