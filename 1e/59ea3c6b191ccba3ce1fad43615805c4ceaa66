@@ -1,0 +1,21 @@
+web/src/App.css
+  s_299167460575de::t_e5c82c14789baf 38-39
+web/src/App.tsx
+  s_299167460575de::t_32c843dce578b6 110,123-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1e59ea3c6b191ccba3ce1fad43615805c4ceaa66",
+  "prompts": {},
+  "sessions": {
+    "s_299167460575de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea53ae59-7c67-426e-853b-dbf4190a38a3",
+        "model": "claude-fable-5-1"
+      },
+      "human_author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
