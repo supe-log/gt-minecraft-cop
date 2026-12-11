@@ -1,0 +1,14 @@
+ingest/src/index.ts
+  h_0a12af75609009 97,99,101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ebf5d4d785f3455eaea9ae49e74164e93b0f7eb6",
+  "prompts": {},
+  "humans": {
+    "h_0a12af75609009": {
+      "author": "Logan May (Work) <logan.may@superbuilders.school>"
+    }
+  }
+}
